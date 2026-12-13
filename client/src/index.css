@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/*
+  HemoMatch "Lifeline" design tokens — see "Design system" in HEMOMATCH_SPEC.md.
+  - brand-*  : crimson-rose (brand-600 #E11D48 is the primary colour)
+  - gray-*   : WARM neutrals (they replace Tailwind's cool greys so they sit nicely next to rose)
+  - ink      : the deep plum-black of the footer and dark sections
+  Don't use Tailwind's red-* / rose-* directly; always use brand-*.
+*/
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe4e6;
+  --color-brand-200: #fecdd3;
+  --color-brand-300: #fda4af;
+  --color-brand-400: #fb7185;
+  --color-brand-500: #f43f5e;
+  --color-brand-600: #e11d48; /* primary */
+  --color-brand-700: #be123c;
+  --color-brand-800: #9f1239;
+  --color-brand-900: #881337;
+  --color-brand-950: #4c0519;
+
+  --color-gray-50: #fafaf9;
+  --color-gray-100: #f5f5f4;
+  --color-gray-200: #e7e5e4;
+  --color-gray-300: #d6d3d1;
+  --color-gray-400: #a8a29e;
+  --color-gray-500: #78716c;
+  --color-gray-600: #57534e;
+  --color-gray-700: #44403c;
+  --color-gray-800: #292524;
+  --color-gray-900: #1c1917;
+  --color-gray-950: #0c0a09;
+
+  --color-ink: #1a0b14;
+
+  /* Soft, layered shadows (class names: shadow-soft, shadow-lift, shadow-glow) */
+  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 30px -12px rgb(28 25 23 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.04), 0 24px 48px -18px rgb(28 25 23 / 0.24);
+  --shadow-glow: 0 12px 30px -10px rgb(225 29 72 / 0.55);
+
+  /* Easing curves (class names: ease-spring, ease-out-expo) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Looping animations (class names: animate-float, animate-marquee, ...) */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-gradient: gradient-pan 6s ease-in-out infinite;
+  --animate-blob: blob 16s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.6s var(--ease-out-expo) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: spin 60s linear infinite;
+  --animate-spin-slow-reverse: spin-reverse 60s linear infinite;
+  --animate-radar: spin 4s linear infinite;
+  --animate-toast-progress: toast-progress 4s linear forwards;
+  --animate-modal-in: modal-in 0.35s var(--ease-out-expo);
+
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(6%, -8%) scale(1.08); }
+    66% { transform: translate(-6%, 6%) scale(0.95); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes spin-reverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes toast-progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+}
+
+/* ---------- Reusable visual utilities ---------- */
+
+/* The brand gradient. Darkest at the end so white text always has ≥ 4.5:1 contrast. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-700) 55%, var(--color-brand-900) 100%);
+}
+
+/* Gradient text — only for LARGE headings (it is lighter than body text needs). */
+@utility text-gradient {
+  background-image: linear-gradient(100deg, var(--color-brand-500), var(--color-brand-700) 50%, var(--color-brand-500));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Faint dot grid used behind sections. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(28 25 23 / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Fade the left/right edges of a scrolling strip. */
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* ---------- Map pins and popups (Leaflet) ----------
+   Leaflet markers are plain HTML strings (see components/maps/pins.js), so their look lives here.
+   These rules are deliberately NOT inside an @layer: leaflet.css is un-layered, and un-layered
+   CSS always beats layered CSS — so our overrides must be un-layered too to win. */
+
+  /* Map tiles slightly muted, so the red pins stand out */
+  .map-tiles {
+    filter: saturate(0.55) contrast(1.05);
+  }
+
+  /* Keyboard focus on a map: an inset ring (an outside one would be clipped by the rounded frame) */
+  .leaflet-container:focus-visible {
+    outline: 2px solid var(--color-gray-900);
+    outline-offset: -3px;
+  }
+
+  /* Classic teardrop pin: a rounded square with one sharp corner (bottom-left), turned 45°
+     AROUND THAT CORNER — so the tip stays exactly on the map point, even when enlarged. */
+  .hm-pin {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    transform-origin: 0 100%;
+    transform: rotate(-45deg);
+    background-image: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-800));
+    box-shadow: 0 8px 18px -6px rgb(225 29 72 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .hm-pin > span {
+    transform: rotate(45deg); /* turn the text back upright */
+    color: #fff;
+    font: 700 11px/1 var(--font-display);
+  }
+  .hm-pin--selected {
+    transform: rotate(-45deg) scale(1.2);
+    box-shadow: 0 0 0 4px rgb(225 29 72 / 0.25), 0 10px 22px -6px rgb(225 29 72 / 0.8);
+  }
+  /* Critical requests pulse */
+  .hm-pin--critical::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+    border: 2px solid var(--color-brand-500);
+    animation: pulse-ring 2.2s var(--ease-out-expo) infinite;
+  }
+  .hm-pin--hospital {
+    background-image: linear-gradient(135deg, var(--color-gray-700), var(--color-ink));
+    box-shadow: 0 8px 18px -6px rgb(26 11 20 / 0.7);
+  }
+
+  /* "You are here": a dark dot with a soft halo */
+  .hm-home {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 6px rgb(26 11 20 / 0.15), 0 4px 10px rgb(26 11 20 / 0.4);
+  }
+
+  .leaflet-popup-content-wrapper {
+    border-radius: 16px;
+    box-shadow: var(--shadow-lift);
+  }
+  .leaflet-popup-content {
+    margin: 12px 14px;
+    font-family: var(--font-sans);
+  }
+  .leaflet-popup-content p {
+    margin: 0;
+  }
+  .leaflet-container {
+    font-family: var(--font-sans);
+  }
+
+@layer base {
+  body {
+    @apply bg-gray-50 font-sans text-gray-900 antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+
+  /* Tailwind v4 no longer gives buttons a pointer cursor by default. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* People who ask their device for less motion get (almost) none. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
